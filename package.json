@@ -1,6 +1,6 @@
 {
   "name": "trc-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Remote MCP server exposing the Transparency Certificate directory public API",
   "private": true,
   "license": "MIT",
@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/mcp.test.mjs"
   },
   "dependencies": {
     "@hono/mcp": "^0.1.0",

@@ -10,10 +10,17 @@ claude mcp add --transport http trc-directory https://mcp.transparencycertified.
 
 ## Tools
 
-| Tool                | Wraps                        | Description                                                                                                                                     |
-| ------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_businesses` | `GET /api/v1/businesses`     | Search certified businesses by text, category, city, state or ZIP (paginated; records carry `last_monitored`/`updated_at` freshness timestamps) |
-| `get_business`      | `GET /api/v1/businesses/:id` | Full public record of a single certified business, incl. the `certification` block (audit rationale + scope statement)                          |
+| Tool                | Wraps                        | Description                                                                                                                                                                             |
+| ------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `search_businesses` | `GET /api/v1/businesses`     | Search businesses by text, category, category group, location, status, rating, review count or certification date, with a choice of sort order (paginated)                               |
+| `list_categories`   | `GET /api/v1/categories`     | Category names for the `category` filter, with their group and number of businesses (paginated)                                                                                         |
+| `get_business`      | `GET /api/v1/businesses/:id` | Full public record of one business, incl. the `certification` block (audit rationale + scope statement), or an `audit` block for a business that passed the audit but is not certified |
+
+Tools return the API's JSON unchanged, and their arguments have the API's parameter names. When `search_businesses` finds nothing, a second text block after the JSON can say what to check before answering that there are none, such as another spelling of the city. See the [API docs](https://transparencycertified.com/docs/api) for the fields.
+
+Only certified businesses are returned unless the caller sets `include_passed` (or `status: "passed"` in a search). A `passed` business passed the review audit, but its owner has not completed certification: it is **not certified**.
+
+The API ignores unknown parameters, unknown category groups and values outside a fixed option list (e.g. `rating=4.7`), which returns a list without that filter. The tools return an error instead. A category, city, state or ZIP that matches nothing returns an empty list, as in the API.
 
 ## Endpoints
 
@@ -29,6 +36,13 @@ claude mcp add --transport http trc-directory https://mcp.transparencycertified.
 npm install
 npm run dev        # wrangler dev → http://localhost:8787/mcp
 npm run typecheck
+npm test           # compares every tool with the live API; needs Node 22.18 or newer
+```
+
+`npm test` runs the worker in-process. Set `API_BASE` to compare with another API, or `MCP_URL` to test a running worker, e.g. after a deploy:
+
+```bash
+MCP_URL=https://mcp.transparencycertified.com/mcp npm test
 ```
 
 Note: `wrangler dev` fails when this folder is nested inside the main app checkout (it walks up and finds the main app's `.wrangler/deploy/config.json`). Run it from a standalone checkout, or copy the folder outside the main repo.
